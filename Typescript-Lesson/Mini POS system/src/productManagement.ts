@@ -2,7 +2,7 @@ interface IPayment {
     processPayment(amount: number): void;
 }
 
-class Product {
+class Product { 
     static totalProducts: number = 0;
 
     static getTotalProducts(): number {
@@ -69,10 +69,11 @@ class Product {
 
 const Iphone = new Product(1, "Iphone 18 Promax", 2000, 1, "Phone");
 const Samsumg = new Product(2, "Samsung Galaxy", 1000, 1, "Phone");
+
 const Items = [Iphone, Samsumg];
 console.log("========== PRODUCT INFO ==========");
 for (const Item of Items) {
-    Item.getProductById(1);
+    Item.getProductInfo();
 }
 console.log(`Total Product: ${Product.getTotalProducts()}`);
 
@@ -102,7 +103,7 @@ class Customer {
 
 const Sopheak = new Customer(1, "Sopheak", "0123123123");
 console.log("========== Customer INFO ==========");
-Sopheak.getCustomerInfo();
+console.log(Sopheak.getCustomerById(1))
 
 class CartItem {
     constructor(
@@ -141,19 +142,19 @@ class ShoppingCart {
     }
 
     checkOut() {
-        // Step 1: Validate stock for ALL products
+        // Validate stock for ALL products
         for (const item of this.items) {
             if (item.quantity > item.product.getStock) {
                 return `Not enough stock for ${item.product.name}`;
             }
         }
 
-        // Step 2: Deduct stock after all products pass validation
+        // Deduct stock after all products pass validation
         for (const item of this.items) {
             item.product.decreaseStock(item.quantity);
         }
 
-        // Step 3: Empty the cart
+        // Empty the cart
         this.clearCart();
 
         return "Checkout successful!";
@@ -203,17 +204,17 @@ class ShoppingCart {
             return "Product not found with the id";
         }
 
-        // 1. Reject zero or negative quantity
+        // Reject zero or negative quantity
         if (quantity <= 0) {
             return "Invalid quantity";
         }
 
-        // 2. Check available stock
+        // Check available stock
         if (!product.product.isAvailable(quantity)) {
             return "Not enough stock";
         }
 
-        // 3. Update quantity
+        // Update quantity
         product.quantity = quantity;
 
         return product.quantity;
@@ -278,5 +279,5 @@ const payments: IPayment[] = [
 ];
 
 payments.forEach((payment) => {
-    payment.processPayment(200);
+    payment.processPayment(3000);
 });

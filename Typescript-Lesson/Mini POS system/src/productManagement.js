@@ -38,14 +38,14 @@ class Product {
         }
     }
     increaseStock(quantity) {
-        return this.stock += quantity;
+        return (this.stock += quantity);
     }
     decreaseStock(quantity) {
-        let newStock = 0;
-        if (quantity > 0 && quantity <= this.stock) {
-            newStock = this.stock -= quantity;
+        if (quantity <= 0 || quantity > this.stock) {
+            return "Invalid stock deduction";
         }
-        return newStock;
+        this.stock -= quantity;
+        return this.stock;
     }
     isAvailable(quantity) {
         if (quantity <= this.stock) {
@@ -58,13 +58,10 @@ class Product {
 }
 const Iphone = new Product(1, "Iphone 18 Promax", 2000, 1, "Phone");
 const Samsumg = new Product(2, "Samsung Galaxy", 1000, 1, "Phone");
-const Items = [
-    Iphone,
-    Samsumg,
-];
+const Items = [Iphone, Samsumg];
 console.log("========== PRODUCT INFO ==========");
 for (const Item of Items) {
-    Item.getProductById(1);
+    Item.getProductInfo();
 }
 console.log(`Total Product: ${Product.getTotalProducts()}`);
 class Customer {
@@ -85,7 +82,7 @@ class Customer {
         }
     }
     updatePhone(newPhone) {
-        return this.phone = newPhone;
+        return (this.phone = newPhone);
     }
 }
 const Sopheak = new Customer(1, "Sopheak", "0123123123");
@@ -102,7 +99,7 @@ class CartItem {
         return this.product.getPrice * this.quantity;
     }
     updateQuantity(quantity) {
-        return this.quantity = quantity;
+        return (this.quantity = quantity);
     }
 }
 const myItems = [new CartItem(Iphone, 1)];
@@ -112,9 +109,9 @@ class ShoppingCart {
         this.items = items;
     }
     displayCart() {
-        console.log('===== MINI POS SYSTEM =====');
+        console.log("===== MINI POS SYSTEM =====");
         if (this.items.length === 0) {
-            return console.log('The cart is empty');
+            return console.log("The cart is empty");
         }
         for (const item of this.items) {
             console.log(`Product: ${item.product.name}`);
@@ -122,32 +119,67 @@ class ShoppingCart {
             console.log(`Quantity: ${item.quantity}`);
             console.log(`Subtotal: ${item.getSubTotal()}\n`);
         }
-        console.log('___________________________\n');
+        console.log("___________________________\n");
         console.log(`Total: ${this.getTotal()}`);
-        console.log('Thank you for shopping with us');
+        console.log("Thank you for shopping with us");
+    }
+    checkOut() {
+        // Validate stock for ALL products
+        for (const item of this.items) {
+            if (item.quantity > item.product.getStock) {
+                return `Not enough stock for ${item.product.name}`;
+            }
+        }
+        // Deduct stock after all products pass validation
+        for (const item of this.items) {
+            item.product.decreaseStock(item.quantity);
+        }
+        // Empty the cart
+        this.clearCart();
+        return "Checkout successful!";
     }
     addItem(product, quantity) {
+        if (quantity <= 0) {
+            return "Invalid quantity";
+        }
         if (quantity > product.getStock) {
             return "Not enough stock";
         }
-        return this.items.push(new CartItem(product, quantity));
+        const existingItem = this.items.find((item) => item.product.id === product.id);
+        if (existingItem) {
+            if (existingItem.quantity + quantity <= product.getStock) {
+                existingItem.quantity += quantity;
+                return existingItem.quantity;
+            }
+        }
+        else {
+            return this.items.push(new CartItem(product, quantity));
+        }
+        return "Not enough stock";
     }
     removeItem(productId) {
-        const index = this.items.findIndex(item => item.product.id === productId);
+        const index = this.items.findIndex((item) => item.product.id === productId);
         if (index === -1) {
             return "Product not found";
         }
         return this.items.splice(index, 1);
     }
     updateItemQuantity(productId, quantity) {
-        const product = this.items.find(item => item.product.id === productId);
+        const product = this.items.find((item) => item.product.id === productId);
         if (!product) {
             return "Product not found with the id";
         }
+        // Reject zero or negative quantity
+        if (quantity <= 0) {
+            return "Invalid quantity";
+        }
+        // Check available stock
         if (!product.product.isAvailable(quantity)) {
             return "Not enough stock";
         }
-        return product.quantity = quantity;
+        // Update quantity
+        product.quantity = quantity;
+        return product.quantity;
     }
     getTotal() {
         let total = 0;
@@ -198,7 +230,7 @@ const payments = [
     new KHQRPayment(),
     new CardPayment(),
 ];
-payments.forEach(payment => {
-    payment.processPayment(200);
+payments.forEach((payment) => {
+    payment.processPayment(3000);
 });
 //# sourceMappingURL=productManagement.js.map
